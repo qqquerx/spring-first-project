@@ -1,4 +1,4 @@
 package com.qqquerx;
 
-public record Note(String text) {
+public record Note(int id, String text) {
 }
