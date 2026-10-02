@@ -1,4 +1,6 @@
 package com.qqquerx;
 
-public record Note(int id, String text) {
+import java.time.LocalDateTime;
+
+public record Note(int id, String text, LocalDateTime createdAt, LocalDateTime updatedAt) {
 }

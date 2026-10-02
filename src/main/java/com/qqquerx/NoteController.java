@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,30 +14,33 @@ import java.util.Collection;
 @RestController
 @RequestMapping("/notes")
 public class NoteController {
-//    private final List<Note> notes = new ArrayList<>();
     private HashMap<Integer, Note> notes = new HashMap<>();
     private int id = 1;
 
-    @GetMapping()
-    public Collection<Note> getAll() {
-        return notes.values();
+    @GetMapping
+    public List<NoteResponse> getAll() {
+        return notes.values().stream()
+                .map(NoteResponse::from)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Note> getById(@PathVariable int id) {
+    public ResponseEntity<NoteResponse> getById(@PathVariable int id) {
         Note note = notes.get(id);
         if (note == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(note);
+        return ResponseEntity.ok(NoteResponse.from(note));
     }
 
 
     @PostMapping
-    public ResponseEntity<Note> add(@RequestBody CreateNoteRequest request) {
-        Note note = new Note(id, request.text());
+    public ResponseEntity<NoteResponse> add(@RequestBody CreateNoteRequest request) {
+        LocalDateTime now = LocalDateTime.now();
+        Note note = new Note(id, request.text(), now, now);
         notes.put(id++, note);
-        return ResponseEntity.status(HttpStatus.CREATED).body(note);
+        NoteResponse back = NoteResponse.from(note);
+        return ResponseEntity.status(HttpStatus.CREATED).body(back);
     }
 
     @DeleteMapping("/{id}")
@@ -48,12 +52,14 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Note> put(@PathVariable int id, @RequestBody CreateNoteRequest request) {
+    public ResponseEntity<NoteResponse> put(@PathVariable int id, @RequestBody CreateNoteRequest request) {
         if (notes.get(id) == null) {
             return ResponseEntity.notFound().build();
         }
-        Note note = new Note(id, request.text());
+        LocalDateTime newUpd = LocalDateTime.now();
+        Note note = new Note(id, request.text(), notes.get(id).createdAt(), newUpd);
         notes.put(id, note);
-        return ResponseEntity.ok(note);
+        NoteResponse back = NoteResponse.from(note);
+        return ResponseEntity.ok(back);
     }
 }
