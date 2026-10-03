@@ -2,5 +2,5 @@ package com.qqquerx;
 
 import java.time.LocalDateTime;
 
-public record Note(int id, String text, LocalDateTime createdAt, LocalDateTime updatedAt) {
+public record Note(int id, String title, String text, Integer priority, LocalDateTime createdAt, LocalDateTime updatedAt) {
 }
