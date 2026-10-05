@@ -1,5 +1,6 @@
 package com.qqquerx;
 
+import com.qqquerx.exception.NoteNotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +31,7 @@ public class NoteController {
     public ResponseEntity<NoteResponse> getById(@PathVariable @Positive int id) {
         Note note = notes.get(id);
         if (note == null) {
-            return ResponseEntity.notFound().build();
+            throw new NoteNotFoundException(id);
         }
         return ResponseEntity.ok(NoteResponse.from(note));
     }
@@ -48,7 +49,7 @@ public class NoteController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable @Positive int id) {
         if (notes.remove(id) == null) {
-            return ResponseEntity.notFound().build();
+            throw new NoteNotFoundException(id);
         }
         return ResponseEntity.noContent().build();
     }
@@ -56,7 +57,7 @@ public class NoteController {
     @PutMapping("/{id}")
     public ResponseEntity<NoteResponse> put(@PathVariable @Positive int id, @Valid @RequestBody CreateNoteRequest request) {
         if (notes.get(id) == null) {
-            return ResponseEntity.notFound().build();
+            throw new NoteNotFoundException(id);
         }
         LocalDateTime newUpd = LocalDateTime.now();
         Note note = new Note(id, request.title(), request.text(), request.priority(), request.tags(), request.deadline(), notes.get(id).createdAt(), newUpd);
