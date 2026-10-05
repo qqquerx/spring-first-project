@@ -1,6 +1,7 @@
 package com.qqquerx;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class NoteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<NoteResponse> getById(@PathVariable int id) {
+    public ResponseEntity<NoteResponse> getById(@PathVariable @Positive int id) {
         Note note = notes.get(id);
         if (note == null) {
             return ResponseEntity.notFound().build();
@@ -38,14 +39,14 @@ public class NoteController {
     @PostMapping
     public ResponseEntity<NoteResponse> add(@Valid @RequestBody CreateNoteRequest request) {
         LocalDateTime now = LocalDateTime.now();
-        Note note = new Note(id, request.title(), request.text(), request.priority(), now, now);
+        Note note = new Note(id, request.title(), request.text(), request.priority(), request.tags(), request.deadline(), now, now);
         notes.put(id++, note);
         NoteResponse back = NoteResponse.from(note);
         return ResponseEntity.status(HttpStatus.CREATED).body(back);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable int id) {
+    public ResponseEntity<Void> delete(@PathVariable @Positive int id) {
         if (notes.remove(id) == null) {
             return ResponseEntity.notFound().build();
         }
@@ -53,12 +54,12 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<NoteResponse> put(@PathVariable int id, @Valid @RequestBody CreateNoteRequest request) {
+    public ResponseEntity<NoteResponse> put(@PathVariable @Positive int id, @Valid @RequestBody CreateNoteRequest request) {
         if (notes.get(id) == null) {
             return ResponseEntity.notFound().build();
         }
         LocalDateTime newUpd = LocalDateTime.now();
-        Note note = new Note(id, request.title(), request.text(), request.priority(), notes.get(id).createdAt(), newUpd);
+        Note note = new Note(id, request.title(), request.text(), request.priority(), request.tags(), request.deadline(), notes.get(id).createdAt(), newUpd);
         notes.put(id, note);
         NoteResponse back = NoteResponse.from(note);
         return ResponseEntity.ok(back);
