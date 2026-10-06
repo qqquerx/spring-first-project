@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> handleArgumentTypeMismatch() {
-        Map<String, String> error = Map.of("error", "неккоректный тип параметра");
+        Map<String, String> error = Map.of("error", "некорректный тип параметра");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 }

@@ -1,4 +1,4 @@
-package com.qqquerx;
+package com.qqquerx.dto;
 
 import jakarta.validation.constraints.*;
 

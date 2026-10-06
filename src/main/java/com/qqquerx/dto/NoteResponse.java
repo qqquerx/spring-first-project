@@ -1,4 +1,6 @@
-package com.qqquerx;
+package com.qqquerx.dto;
+
+import com.qqquerx.model.Note;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

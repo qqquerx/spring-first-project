@@ -1,4 +1,4 @@
-package com.qqquerx;
+package com.qqquerx.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
