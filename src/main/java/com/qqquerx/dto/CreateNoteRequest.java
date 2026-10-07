@@ -1,5 +1,6 @@
 package com.qqquerx.dto;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
@@ -23,7 +24,10 @@ public record CreateNoteRequest(
         @Max(value = 5)
         Integer priority,
 
-        @Schema(description = "Заголовок", example = "срочно")
+        @ArraySchema(
+                arraySchema = @Schema(description = "Теги"),
+                schema = @Schema(description = "Тег", example = "срочно")
+        )
         @Size(max = 5, message = "Максимум 5 тегов")
         List<@NotBlank(message = "Тег не должен быть пустым") String> tags,
 
