@@ -24,30 +24,34 @@ public class NoteService {
                 .toList();
     }
 
-    public NoteResponse getById(int id) {
+    public NoteResponse getById(Long id) {
         return NoteResponse.from(findOrThrow(id));
     }
 
     public NoteResponse create(CreateNoteRequest request) {
-        LocalDateTime now = LocalDateTime.now();
-        Note note = new Note(repository.nextId(), request.title(), request.text(), request.priority(), request.tags(), request.deadline(), now, now);
-        return NoteResponse.from(repository.save(note));
+        return NoteResponse.from(repository.save(Note.createNote(request.title(), request.text(), request.priority(), request.tags(), request.deadline())));
     }
 
-    public NoteResponse update(int id, CreateNoteRequest request) {
+    public NoteResponse update(Long id, CreateNoteRequest req) {
         Note existing = findOrThrow(id);
         LocalDateTime upd = LocalDateTime.now();
-        Note note = new Note(existing.id(), request.title(), request.text(), request.priority(), request.tags(), request.deadline(), existing.createdAt(), upd);
-        return NoteResponse.from(repository.save(note));
+        existing.setTitle(req.title());
+        existing.setText(req.text());
+        existing.setPriority(req.priority());
+        existing.setDeadline(req.deadline());
+        existing.setTags(req.tags());
+        existing.setUpdatedAt(upd);
+        return NoteResponse.from(repository.save(existing));
     }
 
-    public void deleteById(int id) {
-        if(!repository.delete(id)) {
+    public void deleteById(Long id) {
+        if (!repository.existsById(id)) {
             throw new NoteNotFoundException(id);
         }
+        repository.deleteById(id);
     }
 
-    private Note findOrThrow(int id) {
+    private Note findOrThrow(Long id) {
         return repository.findById(id).orElseThrow(() -> new NoteNotFoundException(id));
     }
 }

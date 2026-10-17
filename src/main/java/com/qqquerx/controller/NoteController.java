@@ -38,13 +38,12 @@ public class NoteController {
     @ApiResponse(responseCode = "200", description = "Заметка найдена")
     @ApiResponse(responseCode = "404", description = "Заметка не найдена", content = @Content)
     @GetMapping("/{id}")
-    public ResponseEntity<NoteResponse> getById(@PathVariable @Positive int id) {
+    public ResponseEntity<NoteResponse> getById(@PathVariable @Positive Long id) {
         return ResponseEntity.ok(noteService.getById(id));
     }
 
     @Operation(summary = "Создать заметку")
     @ApiResponse(responseCode = "201", description = "Заметка создана")
-    @ApiResponse(responseCode = "400", description = "Не соблюдены условия", content = @Content)
     @ApiResponse(responseCode = "400", description = "Не соблюдены условия", content = @Content)
     @PostMapping
     public ResponseEntity<NoteResponse> add(@Valid @RequestBody CreateNoteRequest request) {
@@ -52,10 +51,10 @@ public class NoteController {
     }
 
     @Operation(summary = "Удалить заметку по id")
-    @ApiResponse(responseCode = "200", description = "Заметка удалена")
+    @ApiResponse(responseCode = "204", description = "Заметка удалена")
     @ApiResponse(responseCode = "404", description = "Заметки нет", content = @Content)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "ID заметки", example = "1")@PathVariable @Positive int id) {
+    public ResponseEntity<Void> delete(@PathVariable @Positive Long id) {
         noteService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
@@ -65,7 +64,7 @@ public class NoteController {
     @ApiResponse(responseCode = "400", description = "Не соблюдены условия", content = @Content)
     @ApiResponse(responseCode = "404", description = "Заметка не найдена", content = @Content)
     @PutMapping("/{id}")
-    public ResponseEntity<NoteResponse> put(@Parameter(description = "ID заметки", example = "1")@PathVariable @Positive int id, @Valid @RequestBody CreateNoteRequest request) {
+    public ResponseEntity<NoteResponse> put(@PathVariable @Positive Long id, @Valid @RequestBody CreateNoteRequest request) {
         return ResponseEntity.ok(noteService.update(id, request));
     }
 }

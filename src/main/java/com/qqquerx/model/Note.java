@@ -1,8 +1,48 @@
 package com.qqquerx.model;
 
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-public record Note(int id, String title, String text, Integer priority, List<String> tags, LocalDate deadline, LocalDateTime createdAt, LocalDateTime updatedAt) {
+@Entity
+@Table(name = "notes")
+@Getter
+@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Note {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String text;
+    private Integer priority;
+    private LocalDate deadline;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @ElementCollection
+    @CollectionTable(name = "note_tags", joinColumns = @JoinColumn(name = "note_id"))
+    @Column(name = "tag")
+    private List<String> tags = new ArrayList<>();
+
+    public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline) {
+        Note n = new Note();
+        n.title = title;
+        n.text = text;
+        n.priority = priority;
+        n.deadline = deadline;
+        n.createdAt = LocalDateTime.now();
+        n.updatedAt = n.createdAt;
+        n.tags = tags;
+        return n;
+    }
+
 }
