@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "notes")
@@ -41,7 +42,7 @@ public class Note {
         n.deadline = deadline;
         n.createdAt = LocalDateTime.now();
         n.updatedAt = n.createdAt;
-        n.tags = tags;
+        n.tags = Objects.requireNonNullElseGet(tags, ArrayList::new);
         return n;
     }
 

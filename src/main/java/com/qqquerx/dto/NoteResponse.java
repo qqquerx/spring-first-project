@@ -4,10 +4,12 @@ import com.qqquerx.model.Note;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public record NoteResponse(Long id, String title, String text, Integer priority, List<String> tags, LocalDate deadline, LocalDateTime createdAt) {
     public static NoteResponse from(Note note) {
-        return new NoteResponse(note.getId(), note.getTitle(), note.getText(), note.getPriority(), note.getTags(), note.getDeadline(), note.getCreatedAt());
+        List<String> tags = new ArrayList<>(note.getTags());
+        return new NoteResponse(note.getId(), note.getTitle(), note.getText(), note.getPriority(), tags, note.getDeadline(), note.getCreatedAt());
     }
 }
