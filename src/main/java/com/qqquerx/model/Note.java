@@ -34,6 +34,10 @@ public class Note {
     @Column(name = "tag")
     private List<String> tags = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline) {
         Note n = new Note();
         n.title = title;

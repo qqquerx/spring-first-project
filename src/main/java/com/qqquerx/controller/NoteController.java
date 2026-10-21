@@ -29,8 +29,8 @@ public class NoteController {
     @Operation(summary = "Получить все заметки")
     @ApiResponse(responseCode = "200", description = "Заметки найдены")
     @GetMapping
-    public List<NoteResponse> getAll() {
-        return noteService.getAll();
+    public  ResponseEntity<List<NoteResponse>> getAll() {
+        return ResponseEntity.ok(noteService.getAll());
     }
 
 
