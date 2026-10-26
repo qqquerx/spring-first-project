@@ -38,7 +38,7 @@ public class Note {
     @JoinColumn(name = "category_id")
     private Category category;
 
-    public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline) {
+    public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline, Category cat) {
         Note n = new Note();
         n.title = title;
         n.text = text;
@@ -47,6 +47,7 @@ public class Note {
         n.createdAt = LocalDateTime.now();
         n.updatedAt = n.createdAt;
         n.tags = Objects.requireNonNullElseGet(tags, ArrayList::new);
+        n.category = cat;
         return n;
     }
 
