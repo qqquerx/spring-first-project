@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "categories")
 @Getter
@@ -19,6 +22,9 @@ public class Category {
 
     @Column(unique = true, nullable = false)
     private String name;
+
+    @OneToMany(mappedBy = "category")
+    private List<Note> notes = new ArrayList<>();
 
     public static Category createCategory(String name) {
         Category category = new Category();

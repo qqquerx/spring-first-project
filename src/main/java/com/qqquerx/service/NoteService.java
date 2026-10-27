@@ -74,4 +74,6 @@ public class NoteService {
         }
         return catRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
     }
+
+
 }

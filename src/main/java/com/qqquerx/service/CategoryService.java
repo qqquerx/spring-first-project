@@ -2,6 +2,7 @@ package com.qqquerx.service;
 
 
 import com.qqquerx.dto.CategoryResponse;
+import com.qqquerx.exception.CategoryAlreadyExistsException;
 import com.qqquerx.exception.CategoryNotFoundException;
 import com.qqquerx.exception.NoteNotFoundException;
 import com.qqquerx.model.Category;
@@ -31,25 +32,28 @@ public class CategoryService {
         return CategoryResponse.from(findOrThrow(id));
     }
 
-    //TODO
     @Transactional
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new CategoryNotFoundException(id);
-        }
-        repository.deleteById(id);
+        Category cat = findOrThrow(id);
+        cat.getNotes().forEach(n -> n.setCategory(null));
+        repository.delete(cat);
     }
 
     @Transactional
     public CategoryResponse update(Long id, CreateCategoryRequest req) {
         Category cat = findOrThrow(id);
+        if (repository.existsByNameAndIdNot(req.name(), id)) {
+            throw new CategoryAlreadyExistsException(req.name());
+        }
         cat.setName(req.name());
         return CategoryResponse.from(cat);
     }
 
-    //TODO
     @Transactional
     public CategoryResponse create(CreateCategoryRequest req) {
+        if (repository.existsByName(req.name())) {
+            throw new CategoryAlreadyExistsException(req.name());
+        }
         return CategoryResponse.from(repository.save(Category.createCategory(req.name())));
     }
 
