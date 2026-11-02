@@ -31,7 +31,7 @@ public record CreateNoteRequest(
         @Size(max = 5, message = "Максимум 5 тегов")
         List<@NotBlank(message = "Тег не должен быть пустым") String> tags,
 
-        @Schema(description = "Дата", example = "2027-07-07")
+        @Schema(description = "Дедлайн(необязательно)", example = "2027-07-07")
         @FutureOrPresent(message = "Дата не может быть в прошлом")
         LocalDate deadline,
 
