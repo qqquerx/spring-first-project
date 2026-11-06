@@ -1,7 +1,7 @@
 package com.qqquerx.service;
 
-import org.springframework.stereotype.Service;
 import net.datafaker.Faker;
+import org.springframework.stereotype.Service;
 
 @Service
 public class GreetingService {

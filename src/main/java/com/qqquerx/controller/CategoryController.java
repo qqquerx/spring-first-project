@@ -28,16 +28,16 @@ public class CategoryController {
     @Operation(summary = "Получить все категории")
     @ApiResponse(responseCode = "200", description = "Категории найдены")
     @GetMapping
-    public List<CategoryResponse> getAll() {
-        return service.getAll();
+    public ResponseEntity<List<CategoryResponse>> getAll() {
+        return ResponseEntity.ok(service.getAll());
     }
 
     @Operation(summary = "Получить категорию по id")
     @ApiResponse(responseCode = "200", description = "Категория найдена")
     @ApiResponse(responseCode = "404", description = "Категория не найдена", content = @Content)
     @GetMapping("/{id}")
-    public CategoryResponse getById(@PathVariable @Positive Long id) {
-        return service.getById(id);
+    public ResponseEntity<CategoryResponse> getById(@PathVariable @Positive Long id) {
+        return ResponseEntity.ok(service.getById(id));
     }
 
     @Operation(summary = "Создать категорию")

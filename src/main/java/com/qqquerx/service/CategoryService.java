@@ -2,11 +2,10 @@ package com.qqquerx.service;
 
 
 import com.qqquerx.dto.CategoryResponse;
+import com.qqquerx.dto.CreateCategoryRequest;
 import com.qqquerx.exception.CategoryAlreadyExistsException;
 import com.qqquerx.exception.CategoryNotFoundException;
-import com.qqquerx.exception.NoteNotFoundException;
 import com.qqquerx.model.Category;
-import com.qqquerx.dto.CreateCategoryRequest;
 import com.qqquerx.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

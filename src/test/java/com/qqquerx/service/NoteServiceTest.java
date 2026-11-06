@@ -1,12 +1,14 @@
 package com.qqquerx.service;
 
+import com.qqquerx.dto.CategoryResponse;
+import com.qqquerx.dto.CreateNoteRequest;
 import com.qqquerx.dto.NoteResponse;
+import com.qqquerx.exception.CategoryNotFoundException;
 import com.qqquerx.exception.NoteNotFoundException;
+import com.qqquerx.model.Category;
 import com.qqquerx.model.Note;
 import com.qqquerx.repository.CategoryRepository;
 import com.qqquerx.repository.NoteRepository;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,11 +17,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 @ExtendWith({MockitoExtension.class})
 class NoteServiceTest {
@@ -80,5 +84,139 @@ class NoteServiceTest {
         NoteNotFoundException ex = assertThrows(NoteNotFoundException.class, () -> service.deleteById(1L));
         assertEquals("Заметка с id 1 не найдена", ex.getMessage());
         verify(repository, never()).deleteById(any());
+    }
+
+    @Test
+    void getAll_whenNotesExist_returnsNotes() {
+        Note note1 = Note.createNote("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), null);
+        note1.setId(1L);
+        Note note2 = Note.createNote("Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), null);
+        note2.setId(2L);
+        List<Note> notes = List.of(note1, note2);
+        when(repository.findAll()).thenReturn(notes);
+        NoteResponse expected1 = new NoteResponse(1L, "Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), note1.getCreatedAt(), null);
+        NoteResponse expected2 = new NoteResponse(2L, "Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), note2.getCreatedAt(), null);
+        List<NoteResponse> expected = List.of(expected1, expected2);
+
+        List<NoteResponse> result = service.getAll();
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void getAll_whenNotesNotExist_returnsEmpty() {
+        List<Note> notes = new ArrayList<>();
+        when(repository.findAll()).thenReturn(notes);
+        List<NoteResponse> expected = new ArrayList<>();
+
+        List<NoteResponse> result = service.getAll();
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void create_whenCategoryNull_returnsNewNote() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), null);
+        when(repository.save(any())).thenAnswer(invocation -> {
+            Note saved = invocation.getArgument(0);
+            saved.setId(1L);
+            return saved;
+        });
+
+        NoteResponse result = service.create(request);
+
+        NoteResponse expected = new NoteResponse(1L, "Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), result.createdAt(), null);
+        assertEquals(expected, result);
+        verifyNoInteractions(catRepository);
+    }
+
+    @Test
+    void create_whenCategoryExists_returnsNewNote() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), 1L);
+        Category cat = Category.createCategory("Личное");
+        cat.setId(1L);
+        when(catRepository.findById(1L)).thenReturn(Optional.of(cat));
+        when(repository.save(any())).thenAnswer(invocation -> {
+            Note saved = invocation.getArgument(0);
+            saved.setId(1L);
+            return saved;
+        });
+
+        NoteResponse result = service.create(request);
+
+        NoteResponse expected = new NoteResponse(1L, "Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), result.createdAt(), new CategoryResponse(1L, "Личное"));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void create_whenCategoryNotExists_throwsCategoryNotFoundException() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), 1L);
+        when(catRepository.findById(1L)).thenReturn(Optional.empty());
+
+        CategoryNotFoundException ex = assertThrows(CategoryNotFoundException.class, () -> service.create(request));
+        assertEquals("Категория с id 1 не найдена", ex.getMessage());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void update_whenNoteExistsAndCategoryExists_returnsNoteChanged() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), 1L);
+        Note note = Note.createNote("Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), null);
+        note.setId(1L);
+        Category cat = Category.createCategory("Личное");
+        cat.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(note));
+        when(catRepository.findById(1L)).thenReturn(Optional.of(cat));
+        when(repository.save(any())).thenAnswer(invocation -> {
+            Note saved = invocation.getArgument(0);
+            saved.setId(note.getId());
+            return saved;
+        });
+
+        NoteResponse result = service.update(1L, request);
+
+        NoteResponse expected = new NoteResponse(1L, "Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), result.createdAt(), new CategoryResponse(1L, "Личное"));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void update_whenNoteExistsAndCategoryNull_returnsNoteChanged() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), null);
+        Note note = Note.createNote("Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), null);
+        note.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(note));
+        when(repository.save(any())).thenAnswer(invocation -> {
+            Note saved = invocation.getArgument(0);
+            saved.setId(note.getId());
+            return saved;
+        });
+
+        NoteResponse result = service.update(1L, request);
+
+        NoteResponse expected = new NoteResponse(1L, "Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), result.createdAt(), null);
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void update_whenNoteExistsAndCategoryNotExists_throwsCategoryNotFoundException() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), 1L);
+        Note note = Note.createNote("Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), null);
+        note.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(note));
+        when(repository.findById(1L)).thenReturn(Optional.empty());
+
+        CategoryNotFoundException ex = assertThrows(CategoryNotFoundException.class, () -> service.update(1L, request));
+        assertEquals("Категория с id 1 не найдена", ex.getMessage());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void update_whenNoteNotExists_throwsNoteNotFoundException() {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), null);
+        when(repository.findById(2L)).thenReturn(Optional.empty());
+
+        NoteNotFoundException ex = assertThrows(NoteNotFoundException.class, () -> service.update(2L, request));
+        assertEquals("Заметка с id 2 не найдена", ex.getMessage());
+        verify(repository, never()).save(any());
     }
 }

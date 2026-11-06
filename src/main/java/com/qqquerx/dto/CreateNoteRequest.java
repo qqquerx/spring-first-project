@@ -15,7 +15,7 @@ public record CreateNoteRequest(
 
         @Schema(description = "Заметка", example = "Купить протеин")
         @NotBlank(message = "Заметка обязательна")
-        @Size(min = 2, max = 2000)
+        @Size(min = 2, max = 255)
         String text,
 
         @Schema(description = "Приоритет", example = "1")
