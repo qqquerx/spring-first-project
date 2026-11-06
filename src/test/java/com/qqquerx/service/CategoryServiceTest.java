@@ -31,11 +31,11 @@ class CategoryServiceTest {
     private CategoryService service;
 
     @Test
-    void getAll_whenNotesExist_returnsNotes() {
+    void getAll_whenCategoriesExist_returnsCategories() {
         Category cat1 = Category.createCategory("Личное");
         cat1.setId(1L);
         Category cat2 = Category.createCategory("Подарки");
-        cat2.setId(1L);
+        cat2.setId(2L);
         List<Category> categories = List.of(cat1, cat2);
         when(repository.findAll()).thenReturn(categories);
         CategoryResponse expected1 = new CategoryResponse(1L, "Личное");
@@ -48,7 +48,7 @@ class CategoryServiceTest {
     }
 
     @Test
-    void getAll_whenNotesNotExists_returnsNotes() {
+    void getAll_whenCategoriesNotExist_returnsEmpty() {
         List<Category> categories = new ArrayList<>();
         when(repository.findAll()).thenReturn(categories);
         List<CategoryResponse> expected = new ArrayList<>();
@@ -56,6 +56,26 @@ class CategoryServiceTest {
         List<CategoryResponse> result = service.getAll();
 
         assertEquals(expected, result);
+    }
+
+    @Test
+    void getById_whenCategoryExists_returnsCategory() {
+        Category cat = Category.createCategory("Личное");
+        cat.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(cat));
+        CategoryResponse expected = new CategoryResponse(1L, "Личное");
+
+        CategoryResponse result = service.getById(1L);
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void getById_whenCategoryNotExists_throwsCategoryNotFoundException() {
+        when(repository.findById(1L)).thenReturn(Optional.empty());
+
+        CategoryNotFoundException ex = assertThrows(CategoryNotFoundException.class, () -> service.getById(1L));
+        assertEquals("Категория с id 1 не найдена", ex.getMessage());
     }
 
     @Test
@@ -83,7 +103,7 @@ class CategoryServiceTest {
     }
 
     @Test
-    void update_whenCategoryExistsAndNewNameOfCategoryUnique_returnsNewCategory() {
+    void update_whenCategoryExistsAndNameIsUnique_returnsUpdatedCategory() {
         Category cat = Category.createCategory("Личное");
         cat.setId(1L);
         CreateCategoryRequest req = new CreateCategoryRequest("Публичное");
@@ -97,7 +117,7 @@ class CategoryServiceTest {
     }
 
     @Test
-    void update_whenCategoryExistsAndNewNameOfCategoryNotUnique_throwsCategoryAlreadyExistsException() {
+    void update_whenCategoryExistsAndNameAlreadyTaken_throwsCategoryAlreadyExistsException() {
         Category cat = Category.createCategory("Личное");
         cat.setId(1L);
         CreateCategoryRequest req = new CreateCategoryRequest("Публичное");
@@ -106,11 +126,11 @@ class CategoryServiceTest {
 
         CategoryAlreadyExistsException ex = assertThrows(CategoryAlreadyExistsException.class, () -> service.update(cat.getId(), req));
         assertEquals("Категория с именем - Публичное уже существует", ex.getMessage());
+        assertEquals("Личное", cat.getName());
     }
 
     @Test
     void update_whenCategoryNotExists_throwsCategoryNotFoundException() {
-        Category cat = Category.createCategory("Личное");
         CreateCategoryRequest req = new CreateCategoryRequest("Публичное");
         when(repository.findById(2L)).thenReturn(Optional.empty());
 
@@ -118,5 +138,29 @@ class CategoryServiceTest {
         assertEquals("Категория с id 2 не найдена", ex.getMessage());
     }
 
-    
+    @Test
+    void create_whenNameIsUnique_returnsNewCategory() {
+        CreateCategoryRequest req = new CreateCategoryRequest("Личное");
+        when(repository.existsByName(req.name())).thenReturn(false);
+        when(repository.save(any())).thenAnswer(invocation -> {
+            Category saved = invocation.getArgument(0);
+            saved.setId(1L);
+            return saved;
+        });
+        CategoryResponse expected = new CategoryResponse(1L, "Личное");
+
+        CategoryResponse result = service.create(req);
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void create_whenNameAlreadyExists_throwsCategoryAlreadyExistsException() {
+        CreateCategoryRequest req = new CreateCategoryRequest("Публичное");
+        when(repository.existsByName(req.name())).thenReturn(true);
+
+        CategoryAlreadyExistsException ex = assertThrows(CategoryAlreadyExistsException.class, () -> service.create(req));
+        assertEquals("Категория с именем - Публичное уже существует", ex.getMessage());
+        verify(repository, never()).save(any());
+    }
 }

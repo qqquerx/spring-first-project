@@ -203,7 +203,7 @@ class NoteServiceTest {
         Note note = Note.createNote("Работа", "Сделать JUnit тесты", 3, List.of("программирование"), LocalDate.of(2026, 12, 12), null);
         note.setId(1L);
         when(repository.findById(1L)).thenReturn(Optional.of(note));
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+        when(catRepository.findById(1L)).thenReturn(Optional.empty());
 
         CategoryNotFoundException ex = assertThrows(CategoryNotFoundException.class, () -> service.update(1L, request));
         assertEquals("Категория с id 1 не найдена", ex.getMessage());
