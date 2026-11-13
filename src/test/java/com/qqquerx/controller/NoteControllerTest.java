@@ -2,6 +2,7 @@ package com.qqquerx.controller;
 
 import com.qqquerx.dto.CreateNoteRequest;
 import com.qqquerx.dto.NoteResponse;
+import com.qqquerx.exception.NoteNotFoundException;
 import com.qqquerx.service.NoteService;
 import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
@@ -15,9 +16,6 @@ import static org.mockito.Mockito.*;
 
 import java.time.LocalDate;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
 @WebMvcTest(NoteController.class)
 class NoteControllerTest {
@@ -95,5 +93,102 @@ class NoteControllerTest {
     }
 
     @Test
-    void put_whenRequestValid_returns20
+    void put_whenRequestValid_returns200AndJson() throws Exception {
+        CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, null, LocalDate.of(2027, 7, 7), null);
+        NoteResponse response = new NoteResponse(1L, "Магазин", "Купить протеин", 1, null, LocalDate.of(2027, 7, 7), null, null);
+        when(service.update(1L, request)).thenReturn(response);
+
+        mockMvc.perform(put("/notes/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "title": "Магазин",
+                          "text": "Купить протеин",
+                          "priority": 1,
+                          "deadline": "2027-07-07"
+                        }
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Магазин"))
+                .andExpect(jsonPath("$.priority").value(1))
+                .andExpect(jsonPath("$.deadline").value("2027-07-07"));
+    }
+
+    @Test
+    void put_whenRequestNotValid_returns400AndJson() throws Exception {
+        mockMvc.perform(put("/notes/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "title": "Магазин",
+                          "priority": 1,
+                          "deadline": "2027-07-07"
+                        }
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.text").value( "Заметка обязательна"));
+        verify(service, never()).update(anyLong(), any());
+    }
+
+    @Test
+    void unknownPath_returns404() throws Exception {
+        mockMvc.perform(get("/blabla"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("некорректный адрес"));
+    }
+
+    @Test
+    void getById_whenNoteNotExists_returns404() throws Exception {
+        when(service.getById(1L)).thenThrow(new NoteNotFoundException(1L));
+
+        mockMvc.perform(get("/notes/1"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Заметка с id 1 не найдена"));
+    }
+
+    @Test
+    void badRequest_returns400() throws Exception {
+        mockMvc.perform(put("/notes/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                          "title": "Магазин",
+                          "text": "Купить протеин",
+                          "priority" 1,
+                          "deadline": "2027-07-07"
+                        
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("некорректный JSON"));
+    }
+
+    @Test
+    void getById_whenIdNotNumber_returns400() throws Exception {
+        mockMvc.perform(get("/notes/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("некорректный тип параметра"));
+    }
+
+    @Test
+    void getById_whenIdNotPositive_returns400() throws Exception {
+        mockMvc.perform(get("/notes/0"))
+                .andExpect(status().isBadRequest());
+        verify(service, never()).getById(any());
+    }
+
+    @Test
+    void request_whenMethodNotAllowed_returns405() throws Exception {
+        mockMvc.perform(put("/notes"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").value("метод не поддерживается"));
+    }
+
+    @Test
+    void request_whenUnexpectedError_returns500() throws Exception {
+        when(service.getById(1L)).thenThrow(new RuntimeException("что-то сломалось"));
+
+        mockMvc.perform(get("/notes/1"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("непредвиденная ошибка"));
+    }
 }
