@@ -93,6 +93,22 @@ class NoteControllerTest {
     }
 
     @Test
+    void delete_whenNoteExists_returns204() throws Exception {
+        mockMvc.perform(delete("/notes/1"))
+                .andExpect(status().isNoContent());
+        verify(service).deleteById(1L);
+    }
+
+    @Test
+    void delete_whenNoteNotExists_returns404() throws Exception {
+        doThrow(new NoteNotFoundException(1L)).when(service).deleteById(1L);
+
+        mockMvc.perform(delete("/notes/1"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Заметка с id 1 не найдена"));
+    }
+
+    @Test
     void put_whenRequestValid_returns200AndJson() throws Exception {
         CreateNoteRequest request = new CreateNoteRequest("Магазин", "Купить протеин", 1, null, LocalDate.of(2027, 7, 7), null);
         NoteResponse response = new NoteResponse(1L, "Магазин", "Купить протеин", 1, null, LocalDate.of(2027, 7, 7), null, null);
