@@ -49,7 +49,7 @@ class CategoryRepositoryTest {
     @Test
     void existsByNameAndIdNot_whenNameExists_returnsTrue() {
         em.persistAndFlush(Category.createCategory("Тестовая"));
-        Category cat = Category.createCategory("Квесты");
+        Category cat = em.persistAndFlush(Category.createCategory("Квесты"));
 
         boolean result = repository.existsByNameAndIdNot("Тестовая", cat.getId());
 
