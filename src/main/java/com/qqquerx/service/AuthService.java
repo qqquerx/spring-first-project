@@ -30,13 +30,14 @@ public class AuthService {
     }
 
     @Transactional
-    public UserResponse register(RegisterRequest req) {
+    public TokenResponse register(RegisterRequest req) {
         if(repository.existsByUsername(req.username())) {
             throw new UserAlreadyExistsException(req.username());
         }
         String password = encoder.encode(req.password());
         User user = User.createUser(req.username(), password, Role.USER);
-        return UserResponse.from(repository.save(user));
+        User saved = repository.save(user);
+        return new TokenResponse(jwtService.generateToken(saved));
     }
 
     public TokenResponse login(LoginRequest req) {

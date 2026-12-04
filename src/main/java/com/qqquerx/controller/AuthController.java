@@ -30,14 +30,16 @@ public class AuthController {
     @Operation(summary = "Зарегистрироваться")
     @ApiResponse(responseCode = "201", description = "Успешно зарегистрирован")
     @ApiResponse(responseCode = "400", description = "Не соблюдены условия", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Пользователь уже существует", content = @Content)
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@RequestBody @Valid RegisterRequest req) {
+    public ResponseEntity<TokenResponse> register(@RequestBody @Valid RegisterRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.register(req));
     }
 
     @Operation(summary = "Войти")
     @ApiResponse(responseCode = "200", description = "Успешно вошел")
     @ApiResponse(responseCode = "400", description = "Не соблюдены условия", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Неправильный логин или пароль", content = @Content)
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest req) {
         return ResponseEntity.ok(service.login(req));
