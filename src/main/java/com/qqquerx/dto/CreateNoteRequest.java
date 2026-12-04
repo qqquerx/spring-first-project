@@ -35,7 +35,7 @@ public record CreateNoteRequest(
         @FutureOrPresent(message = "Дата не может быть в прошлом")
         LocalDate deadline,
 
-        @Schema(description = "id категории(необязательно)", example = "67")
+        @Schema(description = "id категории(необязательно)", example = "1")
         @Positive
         Long categoryId
 

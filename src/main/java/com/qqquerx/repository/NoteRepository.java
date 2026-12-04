@@ -9,11 +9,11 @@ import java.util.Optional;
 
 public interface NoteRepository extends JpaRepository<Note, Long> {
 
-    @Override
     @EntityGraph(attributePaths = "category")
-    List<Note> findAll();
+    List<Note> findAllByOwnerId(Long ownerId);
 
-    @Override
     @EntityGraph(attributePaths = "category")
-    Optional<Note> findById(Long id);
+    Optional<Note> findByIdAndOwnerId(Long id, Long ownerId);
+
+    boolean existsByIdAndOwnerId(Long id, Long ownerId);
 }

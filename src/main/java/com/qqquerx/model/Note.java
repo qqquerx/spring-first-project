@@ -40,7 +40,11 @@ public class Note {
     @JoinColumn(name = "category_id")
     private Category category;
 
-    public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline, Category cat) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User owner;
+
+    public static Note createNote(String title, String text, Integer priority, List<String> tags, LocalDate deadline, Category cat, User owner) {
         Note n = new Note();
         n.title = title;
         n.text = text;
@@ -50,6 +54,7 @@ public class Note {
         n.updatedAt = n.createdAt;
         n.tags = Objects.requireNonNullElseGet(tags, ArrayList::new);
         n.category = cat;
+        n.owner = owner;
         return n;
     }
 
