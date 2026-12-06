@@ -83,7 +83,7 @@ class CategoryServiceTest {
         Category cat = Category.createCategory("Личное");
         cat.setId(1L);
         when(repository.findById(1L)).thenReturn(Optional.of(cat));
-        Note note = Note.createNote("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), cat);
+        Note note = Note.createNote("Магазин", "Купить протеин", 1, List.of("срочно"), LocalDate.of(2027, 7, 7), cat, null);
         note.setId(1L);
         cat.getNotes().add(note);
 
