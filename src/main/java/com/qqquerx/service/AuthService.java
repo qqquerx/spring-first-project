@@ -3,7 +3,6 @@ package com.qqquerx.service;
 import com.qqquerx.dto.LoginRequest;
 import com.qqquerx.dto.RegisterRequest;
 import com.qqquerx.dto.TokenResponse;
-import com.qqquerx.dto.UserResponse;
 import com.qqquerx.exception.UserAlreadyExistsException;
 import com.qqquerx.model.Role;
 import com.qqquerx.model.User;

@@ -3,7 +3,6 @@ package com.qqquerx.controller;
 import com.qqquerx.dto.LoginRequest;
 import com.qqquerx.dto.RegisterRequest;
 import com.qqquerx.dto.TokenResponse;
-import com.qqquerx.dto.UserResponse;
 import com.qqquerx.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
