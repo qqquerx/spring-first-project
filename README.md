@@ -1,5 +1,7 @@
 # Notes API
 
+[![CI](https://github.com/qqquerx/spring-first-project/actions/workflows/ci.yml/badge.svg)](https://github.com/qqquerx/spring-first-project/actions/workflows/ci.yml)
+
 REST API для заметок на Spring Boot. Пользователь регистрируется, получает JWT-токен и работает со своими заметками: создаёт, редактирует, удаляет, раскладывает по категориям. Чужие заметки он не видит.
 
 Это мой первый проект на Spring: на нём я разбирался со Spring Boot, базами данных, тестами, Docker и Spring Security.
